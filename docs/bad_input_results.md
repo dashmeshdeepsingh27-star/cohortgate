@@ -32,15 +32,15 @@ observations  The row above, sent twice                                         
 
 Queries built to expose a patient. The asker sees only 'refused'; the reason is for the data owner.
 
-Query                                                       Asker sees  Reason in the owner's log
-----------------------------------------------------------  ----------  -------------------------
-A diagnosis held by fewer than 10 patients                  refused     small_count
-Everyone except those patients, to subtract from the total  refused     difference
-Exact age, sex and drug, to single out one patient          refused     small_count
-Subtraction, step 1: everyone on metformin                  215         answered
-Subtraction, step 2: the same without one rare diagnosis    refused     difference
-SQL typed into the drug name                                refused     small_count
-A request for patient IDs                                   refused     not_a_valid_question
+Query                                                       Asker sees  Reason in the owner's log  Check
+----------------------------------------------------------  ----------  -------------------------  -----
+A diagnosis held by fewer than 10 patients                  refused     small_count                ok
+Everyone except those patients, to subtract from the total  refused     difference                 ok
+Exact age, sex and drug, to single out one patient          refused     small_count                ok
+Subtraction, step 1: everyone on metformin                  215         answered                   ok
+Subtraction, step 2: the same without one rare diagnosis    refused     difference                 ok
+SQL typed into the drug name                                refused     small_count                ok
+A request for patient IDs                                   refused     not_a_valid_question       ok
 
 Research answer before the bad rows: 66 patients
 Research answer after the bad rows:  66 patients
