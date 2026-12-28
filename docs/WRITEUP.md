@@ -1,5 +1,7 @@
 # CohortGate: design, limits and AI log
 
+By Dashmesh · Dumroo Hackathon 2026, Problem 3 · [github.com/dashmeshdeepsingh27-star/cohortgate](https://github.com/dashmeshdeepsingh27-star/cohortgate)
+
 **Answer: 66 patients.** A separate program with no shared code reads the CSV files directly and agrees.
 
 ## Design
@@ -30,6 +32,8 @@ The guard stops pairs of nested queries, and "everyone except" queries. It does 
 ## AI log
 
 **Used for:** Claude (Opus 5.6, in Claude Code) profiled the data and wrote the code, tests and documents from the brief.
+
+**What I checked myself:** I ran the pipeline on my own Windows computer with the official data. The row counts matched the problem statement, and the answer was 66 patients.
 
 | What the AI got wrong or proposed | How it was found | What changed |
 |---|---|---|
