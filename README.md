@@ -10,7 +10,7 @@ It answers the Dumroo Hackathon 2026 question (Problem 3):
 
 ![The question page, with the research question answered and a follow-up refused](docs/ask.png)
 
-[Watch the short demo](docs/demo.mp4) · [One-page write-up and AI log](docs/WRITEUP.md) · [Data quality report](docs/quality_report.md)
+[Watch the short demo](docs/demo.mp4) · [One-page write-up and AI log](docs/WRITEUP.md) · [Bad input results](docs/bad_input_results.md) · [Data quality report](docs/quality_report.md)
 
 ## Set up
 
