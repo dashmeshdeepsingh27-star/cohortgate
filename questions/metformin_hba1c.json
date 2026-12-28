@@ -1,0 +1,8 @@
+{
+  "index": {"drug": "metformin"},
+  "age_at_index": {"min": 18},
+  "criteria": [
+    {"diagnosis": "44054006"},
+    {"lab": "4548-4", "gt": 5.7, "when": "after"}
+  ]
+}

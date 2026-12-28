@@ -1,0 +1,30 @@
+code,from_unit,to_unit,factor,plus,kind,note
+*,[iU]/L,U/L,1,0,alias,Same unit written two ways
+*,IU/L,U/L,1,0,alias,Same unit written two ways
+*,K/uL,10*3/uL,1,0,alias,Thousands per microlitre
+*,10^3/uL,10*3/uL,1,0,alias,Same unit written two ways
+*,M/uL,10*6/uL,1,0,alias,Millions per microlitre
+*,10^6/uL,10*6/uL,1,0,alias,Same unit written two ways
+*,mmHg,mm[Hg],1,0,alias,Same unit written two ways
+*,percent,%,1,0,alias,Same unit written two ways
+33914-3,mL/min,mL/min/{1.73_m2},1,0,alias,The test itself is defined per 1.73 m2
+*,g/L,g/dL,0.1,0,convert,10 dL in a litre
+*,mg/L,mg/dL,0.1,0,convert,10 dL in a litre
+4548-4,mmol/mol,%,0.09148,2.152,convert,IFCC to NGSP master equation
+2339-0,mmol/L,mg/dL,18.016,0,convert,Glucose molar mass
+2345-7,mmol/L,mg/dL,18.016,0,convert,Glucose molar mass
+2093-3,mmol/L,mg/dL,38.67,0,convert,Cholesterol molar mass
+2085-9,mmol/L,mg/dL,38.67,0,convert,Cholesterol molar mass
+18262-6,mmol/L,mg/dL,38.67,0,convert,Cholesterol molar mass
+2571-8,mmol/L,mg/dL,88.57,0,convert,Triglyceride average molar mass
+38483-4,umol/L,mg/dL,0.01131,0,convert,Creatinine molar mass
+2160-0,umol/L,mg/dL,0.01131,0,convert,Creatinine molar mass
+8302-2,[in_i],cm,2.54,0,convert,Inches
+8302-2,in,cm,2.54,0,convert,Inches
+8302-2,m,cm,100,0,convert,Metres
+29463-7,[lb_av],kg,0.45359237,0,convert,Pounds
+29463-7,lb,kg,0.45359237,0,convert,Pounds
+29463-7,g,kg,0.001,0,convert,Grams
+8310-5,[degF],Cel,0.5555555556,-17.7777777778,convert,Fahrenheit
+2885-2,g/dL,g/dL,0.1,0,mislabel,"Values of 60 to 80 marked g/dL are g/L; 60 g/dL of blood protein is not possible"
+10834-0,g/L,g/dL,1,0,mislabel,"Values of 2 to 4 marked g/L are g/dL; other rows for this test confirm it"

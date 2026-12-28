@@ -1,0 +1,11 @@
+# Never commit data, the pseudonym key, or anything the pipeline produces.
+*.csv
+!cohortgate/reference/*.csv
+*.zip
+*.duckdb
+*.key
+secrets/
+output/
+__pycache__/
+.pytest_cache/
+.venv/

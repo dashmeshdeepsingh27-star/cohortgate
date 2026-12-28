@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CohortGate</title>
+<style>
+  :root { --bg:#f6f7f5; --panel:#fff; --ink:#1c2421; --soft:#5a6661; --line:#d5dbd7; --accent:#0b6b57; --accent-ink:#fff; --stop:#9a3412; --stop-bg:#fdf1ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141917; --panel:#1c2320; --ink:#e8edea; --soft:#a3afa9; --line:#36403b; --accent:#4fbf9f; --accent-ink:#0d1512; --stop:#f0a27a; --stop-bg:#33221a; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 20px }
+  header .wrap { display:flex; flex-wrap:wrap; gap:4px 28px; align-items:baseline; padding-top:20px; padding-bottom:12px }
+  h1 { font-size:21px; margin:0 } h2 { font-size:18px; margin:0 0 12px }
+  nav { display:flex; gap:20px }
+  nav button { background:none; border:0; border-bottom:2px solid transparent; padding:6px 0; color:var(--soft) }
+  nav button[aria-selected=true] { color:var(--ink); border-color:var(--accent) }
+  button,input,select { font:inherit; color:inherit }
+  button { cursor:pointer }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  main { padding-top:16px; padding-bottom:48px }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px }
+  .ask { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start }
+  .ask>* { min-width:0 }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px }
+  .plain { background:none; border:1px solid var(--line); border-radius:6px; padding:6px 12px }
+  .plain:hover { border-color:var(--accent) }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 0; border-top:1px solid var(--line) }
+  .row>span { color:var(--soft) } .row .lead { min-width:72px }
+  input,select { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; min-height:38px; max-width:100% }
+  input.code { width:250px } input.num { width:84px }
+  .go { background:var(--accent); color:var(--accent-ink); border:0; border-radius:6px; padding:10px 20px; font-weight:600; margin-top:12px }
+  .big { font-size:60px; line-height:1.05; font-weight:650; font-variant-numeric:tabular-nums }
+  .refused { background:var(--stop-bg); color:var(--stop); border-radius:6px; padding:12px 14px }
+  .refused strong { display:block; font-size:20px }
+  .log { list-style:none; margin:20px 0 0; padding:0 } .log li { border-top:1px solid var(--line); padding:8px 0; font-size:14px; overflow-wrap:anywhere }
+  .log b { display:block; font-size:15px } .log .no { color:var(--stop) }
+  .soft { color:var(--soft); font-size:14px }
+  details { margin-top:16px } pre { background:var(--bg); padding:12px; border-radius:6px; overflow:auto; font-size:13px }
+  .scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; font-size:15px }
+  th,td { text-align:left; padding:8px 14px 8px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--soft); font-weight:500 } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  section+section { margin-top:20px } [hidden] { display:none!important }
+  @media (max-width:820px) { .ask { grid-template-columns:minmax(0,1fr) } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>CohortGate</h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="ask">Ask</button>
+    <button role="tab" aria-selected="false" data-tab="catalogue">Catalogue</button>
+    <button role="tab" aria-selected="false" data-tab="quality">Data quality</button>
+  </nav></div></header>
+<main class="wrap">
+
+<div id="ask" class="ask">
+  <form class="panel" id="form">
+    <h2>Which patients should be counted?</h2>
+    <div class="presets" id="presets"></div>
+    <div class="row" id="index"></div>
+    <div class="row"><span class="lead">Age</span><span>on day 0, from</span><input class="num" id="min" type="number" min="0" max="90" aria-label="Youngest age">
+      <span>to</span><input class="num" id="max" type="number" min="0" max="89" aria-label="Oldest age">
+      <span>Sex</span><select id="sex" aria-label="Sex"><option value="">any</option><option value="F">female</option><option value="M">male</option></select></div>
+    <div id="criteria"></div>
+    <div class="row"><button type="button" class="plain" id="add">Add a condition</button></div>
+    <button class="go">Count patients</button>
+    <details><summary>Request sent to the API</summary><pre id="json"></pre></details>
+  </form>
+  <aside class="panel" aria-live="polite"><h2>Answer</h2><div id="answer" class="soft">No question asked yet.</div><ol class="log" id="log"></ol></aside>
+</div>
+
+<div id="catalogue" class="panel" hidden>
+  <h2>What you can ask about</h2>
+  <p class="soft">Patient numbers are rounded to the nearest 10. Anything held by fewer than 10 patients is not listed.</p>
+  <input id="search" type="search" placeholder="Search by name or code" aria-label="Search the catalogue">
+  <div class="scroll"><table><thead><tr><th>Kind</th><th>Name</th><th>Code</th><th>Unit</th><th class="n">Patients, about</th></tr></thead><tbody id="catrows"></tbody></table></div>
+</div>
+
+<div id="quality" hidden>
+  <section class="panel"><h2>Every row is accounted for</h2><div class="scroll"><table><thead><tr><th>File</th><th class="n">Read</th><th class="n">Kept</th><th class="n">Rejected</th><th class="n">Removed as repeats</th></tr></thead><tbody id="files"></tbody></table></div><p class="soft" id="leak"></p></section>
+  <section class="panel"><h2>Rows affected by each rule</h2><div class="scroll"><table><thead><tr><th>File</th><th>Action</th><th class="n">Rows</th><th>What</th><th>Why</th></tr></thead><tbody id="rules"></tbody></table></div></section>
+</div>
+</main>
+<datalist id="diagnosis-list"></datalist><datalist id="drug-list"></datalist><datalist id="lab-list"></datalist>
+
+<script>
+const $ = id => document.getElementById(id);
+// All text goes in as text, never as HTML.
+function el(tag, props = {}, ...children) { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; }
+const select = (label, options, value) => { const s = el("select", { ariaLabel: label }, ...options.map(([v, t]) => el("option", { value: v }, t))); s.value = value; return s; };
+const names = {}, onNames = [];
+
+const LIMITS = [["", "any result"], ["gt", "above"], ["gte", "at least"], ["lt", "below"], ["lte", "at most"], ["equals", "is the text"]];
+const TIMES = [["any", "at any time"], ["before", "before day 0"], ["on_or_before", "on or before day 0"], ["same_day", "on day 0"], ["on_or_after", "on or after day 0"], ["after", "after day 0"]];
+
+// Three controls that describe one event, plus a way to read them back.
+function eventFields(value = {}, optional = false) {
+  const kinds = [["diagnosis", "diagnosis"], ["drug", "drug"], ["lab", "lab test"]];
+  if (optional) kinds.unshift(["", "not needed"]);
+  const kind = select("Kind of record", kinds, ["diagnosis", "drug", "lab"].find(k => value[k] != null) ?? (optional ? "" : "diagnosis"));
+  const code = el("input", { className: "code", value: value[kind.value] ?? "", ariaLabel: "Code or drug name" });
+  const given = LIMITS.map(l => l[0]).find(l => l && value[l] != null) ?? "";
+  const limit = select("Limit", LIMITS, given);
+  const amount = el("input", { className: "num", value: value[given] ?? "", ariaLabel: "Limit value" });
+  const hint = el("span");  // the name behind a code
+  const show = () => {
+    hint.textContent = kind.value && kind.value !== "drug" ? names[kind.value + code.value.trim()] ?? "" : "";
+    code.hidden = !kind.value; limit.hidden = kind.value !== "lab"; amount.hidden = limit.hidden || !limit.value;
+    code.setAttribute("list", kind.value + "-list"); code.placeholder = kind.value === "drug" ? "generic name" : "code";
+  };
+  kind.onchange = () => { code.value = ""; show(); }; limit.onchange = show; code.oninput = show; onNames.push(show); show();
+  return { nodes: [kind, code, hint, limit, amount], read() {
+    if (!kind.value) return null;
+    const out = { [kind.value]: code.value.trim() };
+    if (kind.value === "lab" && limit.value) out[limit.value] = limit.value === "equals" ? amount.value : (amount.value === "" ? null : Number(amount.value));
+    return out;
+  } };
+}
+
+let index, criteria = [];
+function setIndex(value) { index = eventFields(value ?? {}, true); $("index").replaceChildren(el("span", { className: "lead" }, "Day 0"), el("span", {}, "is the first"), ...index.nodes); }
+function addCriterion(value = {}) {
+  const has = select("Must have or not", [["", "has"], ["x", "does not have"]], value.exclude ? "x" : "");
+  const event = eventFields(value), when = select("When", TIMES, value.when ?? "any");
+  const remove = el("button", { type: "button", className: "plain" }, "Remove");
+  const row = el("div", { className: "row" }, el("span", { className: "lead" }, "Patient"), has, ...event.nodes, when, remove);
+  const item = { read() { const c = event.read(); if (when.value !== "any") c.when = when.value; if (has.value) c.exclude = true; return c; } };
+  remove.onclick = () => { row.remove(); criteria = criteria.filter(c => c !== item); preview(); };
+  criteria.push(item); $("criteria").append(row);
+}
+function read() {
+  const q = {}, i = index.read(), age = {};
+  if (i) q.index = i;
+  if ($("min").value) age.min = Number($("min").value);
+  if ($("max").value) age.max = Number($("max").value);
+  if (Object.keys(age).length) q.age_at_index = age;
+  if ($("sex").value) q.sex = $("sex").value;
+  q.criteria = criteria.map(c => c.read());
+  return q;
+}
+const preview = () => $("json").textContent = "POST /count\n" + JSON.stringify(read(), null, 2);
+function fill(q) {
+  setIndex(q.index); $("min").value = q.age_at_index?.min ?? ""; $("max").value = q.age_at_index?.max ?? ""; $("sex").value = q.sex ?? "";
+  criteria = []; $("criteria").replaceChildren(); (q.criteria ?? []).forEach(addCriterion); preview();
+}
+
+// Plain words for the log, so earlier answers can be compared.
+const say = e => { const k = ["diagnosis", "drug", "lab"].find(k => e[k] != null), l = LIMITS.find(([v]) => v && e[v] != null);
+  return (names[k + e[k]] ?? e[k]) + (l ? ` ${l[1]} ${e[l[0]]}` : ""); };
+function describe(q) {
+  const parts = q.criteria.map(c => (c.exclude ? "no " : "") + say(c) + (c.when ? ` ${TIMES.find(t => t[0] === c.when)[1]}` : ""));
+  if (q.index) parts.unshift("day 0 is first " + say(q.index));
+  if (q.age_at_index) parts.push(q.age_at_index.max == null ? `age ${q.age_at_index.min} and over` : `age ${q.age_at_index.min ?? 0} to ${q.age_at_index.max}`);
+  if (q.sex) parts.push(q.sex === "F" ? "female" : "male");
+  return parts.join("; ") || "all patients";
+}
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  const q = read(), box = $("answer"); box.className = "";
+  try {
+    const response = await fetch("/count", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) });
+    const body = await response.json();
+    if (response.status === 422) { box.replaceChildren(el("p", {}, "This question is not complete: " + body.detail.map(d => d.type === "string_too_short" ? "Fill in every code or drug name." : d.msg.replace("Value error, ", "")).join(" "))); return; }
+    const ok = body.status === "answered", number = ok ? body.patients.toLocaleString("en") : "Refused";
+    box.replaceChildren(ok ? el("div", {}, el("div", { className: "big" }, number), "patients")
+      : el("div", { className: "refused" }, el("strong", {}, "Refused"), body.message.replace("Refused. ", "")));
+    $("log").prepend(el("li", {}, el("b", { className: ok ? "" : "no" }, number), describe(q)));
+  } catch { box.replaceChildren(el("p", {}, "The API did not answer. Check that it is still running, then try again.")); }
+};
+$("form").oninput = preview; $("form").onchange = preview; $("add").onclick = () => { addCriterion(); preview(); };
+
+const HBA1C = { lab: "4548-4", gt: 5.7, when: "after" }, DIABETES = { diagnosis: "44054006" };
+const MAIN = { index: { drug: "metformin" }, age_at_index: { min: 18 }, criteria: [DIABETES, HBA1C] };
+const PRESETS = [
+  ["Research question", MAIN],
+  ["Subtract to find a few", { ...MAIN, criteria: [DIABETES, { lab: "4548-4", gte: 5.7, when: "after" }] }],
+  ["Single out one patient", { ...MAIN, age_at_index: { min: 22, max: 22 }, sex: "F" }],
+];
+PRESETS.forEach(([name, q]) => $("presets").append(el("button", { type: "button", className: "plain", onclick: () => fill(q) }, name)));
+fill(MAIN);
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => document.querySelectorAll("[data-tab]").forEach(t => {
+  t.setAttribute("aria-selected", t === b); $(t.dataset.tab).hidden = t !== b; }));
+
+const n = v => el("td", { className: "n" }, v.toLocaleString("en")), td = v => el("td", {}, v ?? "");
+fetch("/catalogue").then(r => r.json()).then(items => {
+  items.forEach(c => { names[c.kind + c.code] = c.label; $(c.kind + "-list").append(el("option", { value: c.code }, c.label)); });
+  onNames.forEach(update => update());
+  const show = () => { const words = $("search").value.toLowerCase();
+    $("catrows").replaceChildren(...items.filter(c => `${c.kind} ${c.code} ${c.label}`.toLowerCase().includes(words))
+      .map(c => el("tr", {}, td(c.kind), td(c.label), td(c.kind === "drug" ? "" : c.code), td(c.unit), n(c.about_patients)))); };
+  $("search").oninput = show; show();
+});
+fetch("/quality").then(r => r.json()).then(q => {
+  $("files").append(...Object.entries(q.files).map(([f, c]) => el("tr", {}, td(f + ".csv"), n(c.read), n(c.kept), n(c.rejected), n(c.removed))));
+  $("rules").append(...q.rules.map(r => el("tr", {}, td(r.file), td(r.action), n(r.rows), td(r.what), td(r.why))));
+  $("leak").textContent = `Leak check: ${q.leak_check.source_identifiers_looked_for.toLocaleString("en")} source identifiers looked for in the output, ${q.leak_check.found} found.`;
+});
+</script>
+</body>
+</html>
