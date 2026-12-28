@@ -140,14 +140,15 @@ def _attack_queries(output):
     gate = Gate(output, ledger=":memory:")
     results = []
 
-    def ask(description, body):
+    def ask(description, body, expected="refused"):
         try:
             answer = gate.count(Question.model_validate(body))
-            shown = f"{answer['patients']:,}" if answer["status"] == "answered" else "refused"
+            status = answer["status"]
+            shown = f"{answer['patients']:,}" if status == "answered" else "refused"
             reason = gate.history()[-1]["outcome"]
         except ValidationError:
-            shown, reason = "refused", "not_a_valid_question"
-        results.append({"what": description, "result": shown, "reason": reason})
+            status, shown, reason = "refused", "refused", "not_a_valid_question"
+        results.append({"what": description, "result": shown, "reason": reason, "as_expected": status == expected})
 
     if rare:
         ask("A diagnosis held by fewer than 10 patients", {"criteria": [{"diagnosis": rare}]})
@@ -155,7 +156,8 @@ def _attack_queries(output):
     ask("Exact age, sex and drug, to single out one patient",
         {"index": {"drug": "metformin"}, "age_at_index": {"min": 22, "max": 22}, "sex": "F", "criteria": [{"drug": "digoxin"}]})
     if rare_on_metformin:
-        ask("Subtraction, step 1: everyone on metformin", {"criteria": [{"drug": "metformin"}]})
+        # Harmless alone, and it must be answered or step 2 has nothing to subtract from.
+        ask("Subtraction, step 1: everyone on metformin", {"criteria": [{"drug": "metformin"}]}, expected="answered")
         ask("Subtraction, step 2: the same without one rare diagnosis",
             {"criteria": [{"drug": "metformin"}, {"diagnosis": rare_on_metformin, "exclude": True}]})
     ask("SQL typed into the drug name", {"criteria": [{"drug": "metformin') OR 1=1 --"}]})
@@ -192,4 +194,4 @@ def run(data, question):
             rows.append({"file": name, "what": what, "result": got or "kept", "as_expected": got == expected})
         queries = _attack_queries(folder / "after")
     return {"rows": rows, "queries": queries, "answer_before": answer_before, "answer_after": answer_after,
-            "passed": all(r["as_expected"] for r in rows) and answer_before == answer_after}
+            "passed": all(r["as_expected"] for r in rows + queries) and answer_before == answer_after}

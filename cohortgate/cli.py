@@ -74,7 +74,8 @@ def cmd_attack(args):
     print(_table([[r["file"], r["what"], r["result"], "ok" if r["as_expected"] else "UNEXPECTED"] for r in result["rows"]],
                  ["File", "What we added", "Result", "Check"]))
     print("\nQueries built to expose a patient. The asker sees only 'refused'; the reason is for the data owner.\n")
-    print(_table([[q["what"], q["result"], q["reason"]] for q in result["queries"]], ["Query", "Asker sees", "Reason in the owner's log"]))
+    print(_table([[q["what"], q["result"], q["reason"], "ok" if q["as_expected"] else "UNEXPECTED"] for q in result["queries"]],
+                 ["Query", "Asker sees", "Reason in the owner's log", "Check"]))
     print(f"\nResearch answer before the bad rows: {_show(result['answer_before'])}")
     print(f"Research answer after the bad rows:  {_show(result['answer_after'])}")
     print("\nPASSED" if result["passed"] else "\nFAILED")
